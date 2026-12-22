@@ -86,6 +86,106 @@ function page(n,v=revised,s=0){
 }
 function drawer(){modal.querySelector('article').innerHTML=names.map((t,i)=>next(i,t+' ›')).join('')+(revised?topics.map((t,i)=>jump(t,i)).join(''):'');modal.showModal()}
 document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>page(current,!!i))
-page(0,true)
 </script>
-</html>
+<style>
+.startQ{display:block;text-align:left;background:#123f38;color:#fff8e7;position:relative;overflow:hidden;isolation:isolate;margin:14px auto;width:calc(100% - 32px);border-radius:15px;padding:17px}.startQ svg{position:absolute;right:-19px;width:41%;top:9%;z-index:-1}.startQ b{display:block;font-size:clamp(17px,4.9vw,22px);line-height:1.45;margin:7px 0 12px}.startQ em,.quiz .pill{background:#e3f6a3;color:#163b30;border-radius:30px;padding:8px 14px;display:inline-block;font:bold 12px sans-serif}.startQ small,.quiz .cap{font:bold 11px/1.6 Arial;letter-spacing:1.5px;color:#d7ef90}
+body.testing nav,body.testing #choose,body.testing main{display:none}body.testing{background:#eaece6}.quiz{max-width:480px;margin:auto;padding:20px;min-height:95vh;background:#fafaf5;color:#163e35}.quiz h1{font-size:24px;line-height:1.45;margin:18px 0}.quiz .cap{color:#36645a}.quiz .option{display:flex;align-items:center;text-align:left;padding:15px 12px;gap:11px;width:100%;background:white;border:1px solid #dce1d9;margin:11px 0;border-radius:13px;font-size:15px;font-weight:600}.quiz .option i{font:bold 12px Arial;color:#356657;border-radius:50%;background:#edf2e9;padding:9px;min-width:32px;text-align:center}.quiz .option:hover,.quiz .option[aria-pressed=true]{background:#eff8d5;border-color:#47735a;text-decoration:none}.meter{height:6px;background:#e0e7db;border-radius:8px;margin:16px 0 26px}.meter div{background:#498671;height:100%;border-radius:8px}.quiz .minor{font-size:13px;text-decoration:underline;padding:9px 0}.quiz .cta{display:block;border-radius:12px;width:100%;padding:14px;background:#18483f;color:white;text-align:center;margin:9px 0;font-weight:bold}.quiz .alt{background:white;color:#17483e;border:1px solid #b8ccc2}.quiz .sheet{border-radius:17px;padding:18px;margin:14px 0;background:white;border:1px solid #e3e5dc}.quiz .dark{background:#153f38;color:#fbfaec}.quiz .dark h1{color:#e3f6a3;font-size:29px;margin:10px 0}.quiz h2{margin:8px 0}.quiz svg{max-width:360px;display:block;margin:auto;width:100%}.quiz p{line-height:1.8;margin:8px 0}.quiz summary{font-size:13px}.quiz .muted{font-size:12px}.quiz textarea{width:100%;height:120px}.quiz :focus-visible{outline:3px solid #cb722c;outline-offset:3px}
+</style>
+<div class="quiz" hidden></div>
+<script>
+const types=[
+['独立開拓','自分の裁量','自分の指導方針を大切にし、お客様との関係を自分で育てたい。','独立や業務委託を検討するなら、集客・事務の時間も含めて理想の一週間を書き出してみましょう。','独立トレーナーの経営相談会','新規集客とリピートの両立をテーマに、参加者同士で週間予定を見比べます。'],
+['専門探究','専門性','一つの疑問を深く掘り下げ、指導の精度を高めたい。','最近迷った指導を一つ選び、見学先で「こんなとき誰に相談できますか」と研修体制を聞いてみましょう。','身体評価と指導の研究会','同じ動きを複数の視点から観察し、どんな声かけを選ぶかを実演します。'],
+['チーム成長','協働','仲間と経験を持ち寄り、お互いの指導から学びたい。','合同練習に参加して、指導後に意見を交わす時間があるか確かめてみましょう。','合同トレーニング会','トレーナー役とお客様役を交代し、伝わりやすかった言葉を共有します。'],
+['組織牽引','育成','後輩の成長や、チーム全体の成果に関わりたい。','新人に教えたい技術を一つ選び、15分の練習メニューを組んでみましょう。店舗責任者の仕事を知るきっかけになります。','ジム運営と育成の勉強会','新人の初月を題材に、練習の順序とフィードバックの仕方を考えます。'],
+['安定両立','生活との両立','指導を長く続けるために、仕事と暮らしのペースを整えたい。','今のお客様との予定、休みたい曜日、移動時間を先にカレンダーへ。残った時間で働けるかを相談しましょう。','働き方の座談会','個人指導と店舗勤務を組み合わせたシフト例を見ながら両立の工夫を話します。'],
+['競技支援','競技','選手が目標に挑む過程に寄り添い、本番で力を出せるよう支えたい。','興味のある競技の年間予定を調べ、帯同に必要な時間やスタッフの役割を経験者に聞いてみましょう。','競技帯同トレーナー交流会','大会当日の動きやコーチとの役割分担を、経験者の一日から学びます。'],
+['健康伴走','日常の健康','運動に慣れていない人の小さな変化を、長く見届けたい。','日常でできるようになりたい動作を起点に、初心者向けの一か月の指導案を考えてみましょう。','健康づくりの事例交換会','運動が続かない人を想定し、初回の声かけと一週間後のフォローを考えます。'],
+['事業創造','企画','現場で感じた課題を、新しいサービスや仕組みに変えたい。','困りごとを一つ選び、誰に何を届けるかを一枚にまとめてみましょう。まずは小さな体験会で試すのも一案です。','新しい運動サービスの企画会','参加者が一つずつ課題を持ち寄り、小規模な体験会を設計します。']]
+const questions=[
+['指導の仕事で、一番うれしい瞬間は？','0265','自分の名前で指名をもらった','仲間と考えた指導がうまくいった','お客様から「階段が楽になった」と聞いた','担当した選手が目標を達成した'],
+['新しい職場で特に重視するのは？','4137','勤務時間や収入の見通しが立つ','指導技術を深く学べる','後輩の育成を任せてもらえる','新しい企画を提案できる'],
+['一日だけ仕事を体験できるなら？','5721','チームの試合に帯同する','新サービスの企画を練る','仲間と少人数クラスを担当する','熟練の指導者の評価方法を学ぶ'],
+['理想の一週間に欠かせないのは？','3604','メンバーと面談する時間','お客様の生活の変化を聞く時間','自分で決められる指導枠','予定どおりに休める日'],
+['次の半年で挑戦したいことは？','7106','企業向け運動プログラムを立ち上げる','特定の分野を集中して学ぶ','個人のお客様を増やす','運動初心者の習慣づくりを支える'],
+['今の仕事に一つ加えたいものは？','2453','気軽に意見交換できる仲間','無理なく続けられる勤務ペース','選手と試合に向けて準備する経験','チームをまとめる役割'],
+['仕事を選ぶとき、譲りたくないのは？','1540','一つの技術を突き詰めること','競技に関わり続けること','生活リズムを守れること','自分のやり方で仕事を進めること'],
+['誰かと一緒に取り組むなら？','6372','地域の人が歩く習慣をつくる','新人が成長できる仕組みをつくる','新しい運動イベントを考える','互いの指導を見て感想を伝え合う'],
+['見学に行ったら、最初に何を聞く？','3270','店舗責任者の役割は？','指導後にチームで話す機会は？','現場の提案が形になった例は？','自分の顧客や指導方針をどう扱える？'],
+['経験者に相談できるなら、テーマは？','5614','競技チームへの関わり方','長期的に運動を続けてもらう工夫','専門分野の選び方','収入と休日を両立する方法'],
+['これから最も大切にしたい軸は？','01234567',...types.map(t=>t[1])],
+['働く環境を変えることについて、今の気持ちは？','','近いうちに変えたい','条件が合えば考えたい','まずは情報を集めたい','今の働き方を続けたい']]
+const quiz=document.querySelector('.quiz')
+let picks=[],step=0,originScroll=0
+function score(a){
+ const pts=types.map(()=>0)
+ for(let i=0;i<11;i++)pts[+questions[i][1][a[i]]]+=i===10?2:1
+ const rank=pts.map((_,i)=>i).sort((u,v)=>pts[v]-pts[u]||Number(v===a[10])-Number(u===a[10])||Number(v===+questions[9][1][a[9]])-Number(u===+questions[9][1][a[9]])||u-v)
+ return {pts,rank}
+}
+function compass(pts){
+ const xy=(i,r)=>[180+Math.sin(i*Math.PI/4)*r,158-Math.cos(i*Math.PI/4)*r]
+ const ring=f=>pts.map((p,i)=>xy(i,f(p)).join(',')).join(' ')
+ return `<svg viewBox="0 0 360 316" aria-hidden="true">${[1,3,5,7].map(v=>`<polygon points="${ring(()=>v*15)}" fill="none" stroke="#d6e0d7"/>`).join('')}${pts.map((p,i)=>{let [x,y]=xy(i,105);return `<path d="M180 158L${x} ${y}" stroke="#d6e0d7"/>`}).join('')}<polygon points="${ring(p=>p*15)}" fill="#a6ce58" fill-opacity=".5" stroke="#205948" stroke-width="2"/>${pts.map((p,i)=>{let [x,y]=xy(i,134),[a,b]=xy(i,p*15);return `<circle cx="${a}" cy="${b}" r="3.5" fill="#205948"/><text x="${x}" y="${y-3}" fill="#173f35" font-size="12" text-anchor="middle">${types[i][1]}<tspan x="${x}" dy="16" font-weight="bold">${p} 点</tspan></text>`}).join('')}</svg>`
+}
+function mountQ(){
+ if(!revised)return
+ const spot=current===0?main.querySelector('header'):current===6?main.querySelector('section'):current===4?main.querySelector('h1'):null
+ if(spot)spot.insertAdjacentHTML('afterend',`<button class="startQ" onclick="startQ()"><small>CAREER CHECK　/　12問・約3分</small><b>トレーナーキャリア診断<br>次は、どんな働き方？</b><span class="pill" style="background:#dff799;border-radius:20px;padding:8px 14px;color:#153f38;display:inline-block;font-weight:bold;font-size:12px">${step===12?'診断結果を見る':picks.length?'診断を続ける':'無料で診断する'}　→</span><svg viewBox="0 0 150 150" aria-hidden="true"><g transform="rotate(18 75 75)" stroke="#d8edaa" fill="none"><circle cx="75" cy="75" r="66"/><circle cx="75" cy="75" r="51" stroke-dasharray="1 5" stroke-width="6"/><path d="M75 0V150M0 75H150" opacity=".5"/><path d="M75 13L94 75L75 137L56 75Z" fill="#faf4dd"/><path d="M75 13L94 75H56Z" fill="#e48047"/><circle cx="75" cy="75" r="7" fill="#17443c"/></g></svg></button>`)
+}
+const basePage=page
+page=function(...args){basePage(...args);mountQ()}
+function startQ(){
+ originScroll=scrollY;document.body.classList.add('testing');quiz.hidden=false
+ if(location.hash!=='#career')history.pushState(null,'','#career')
+ paintQ()
+}
+function exitQ(){
+ if(modal.open)modal.close()
+ if(location.hash==='#career')history.replaceState(null,'',location.pathname+location.search)
+ quiz.hidden=true;quiz.innerHTML='';document.body.classList.remove('testing')
+ main.querySelector('.startQ')?.remove();mountQ();window.scrollTo(0,originScroll)
+}
+window.addEventListener('hashchange',()=>{if(location.hash==='#career')startQ();else if(!quiz.hidden)exitQ()})
+function pickQ(k){picks[step++]=k;paintQ()}
+function backQ(){step=Math.max(0,step-1);paintQ()}
+function resetQ(){picks=[];step=0;paintQ()}
+function paintQ(){
+ let head='<div class="row"><b class="logo">THE PERSON</b><button class="minor" onclick="exitQ()">モックに戻る ×</button></div>'
+ if(step<12){
+ let [title,,...opts]=questions[step]
+ quiz.innerHTML=head+`<div class="meter"><div style="width:${(step+1)*100/12}%"></div></div><div class="cap">CAREER CHECK　 ${step+1} / 12</div><h1 tabindex="-1">${title}</h1><p class="muted">${step===11?'この回答はおすすめの行動にのみ反映します。':'今の自分に一番近いものを一つ選んでください。'}</p>${opts.map((v,j)=>`<button class="option" aria-pressed="${picks[step]===j}" onclick="pickQ(${j})"><i>${'ABCDEFGH'[j]}</i>${v}</button>`).join('')}${step?'<button class="minor" onclick="backQ()">‹ 前の質問へ</button>':''}<p class="muted">登録不要。回答はこの画面内だけで計算し、保存・送信しません。再読み込みでリセットされます。</p>`
+ }else{
+ let {pts,rank}=score(picks),t=types[rank[0]],ties=rank.filter(i=>pts[i]===pts[0+rank[0]]),timing=picks[11]
+ const cta=['働き方を相談する','両立の条件を相談する','カジュアル面談の相談内容を見る','希望があれば働き方を相談する'][timing]
+ const consult='<button class="cta" onclick="openPanel(13)">'+cta+'（デモ）</button>'
+ const learn='<button class="cta alt" onclick="eventQ()">交流会・勉強会の内容を見る</button>'
+ quiz.innerHTML=head+`<div class="sheet dark"><small style="color:#c6e899">YOUR CAREER　/　診断結果</small><h1 tabindex="-1">${t[0]}型</h1><p>${t[2]}</p></div>
+ <div class="sheet"><div class="cap">あなたのキャリア志向</div>${compass(pts)}<p>${ties.length>1?'同じ最高点のタイプ：'+ties.slice(1).map(i=>types[i][0]+'型').join('・'):'もう一つの注目軸は「'+types[rank[1]][1]+'」です。'}</p>
+ <details><summary>点数の見方と内訳</summary><p class="muted">各軸は最大7点。最初の10問は選んだ軸に各1点、11問目は2点。最高点が並ぶ場合は11問目、次に10問目の希望を優先し、残りは下記の表示順で代表を示します。仕事の能力や採用の適否を測るものではありません。</p>${types.map((v,i)=>v[1]+' '+pts[i]+'点').join(' ／ ')}</details></div>
+ <div class="sheet"><div class="cap">次の一歩</div><h2>${['面談に向けて整理しよう','譲れない条件を見つけよう','まずは現場を知ろう','今の環境で試してみよう'][timing]}</h2><p>${t[3]}</p><h2>おすすめのコミュニティ企画</h2><p>${t[4]}</p>${timing<2?consult+learn:learn+consult}<small>企画例です。相談・参加の申し込みは送信されません。</small></div>
+ <button class="cta alt" onclick="shareQ()">SNS用の結果文をコピー</button><button class="cta alt" onclick="saveQ()">結果画像を保存</button><div id="feedback" role="status"></div>
+ <div class="row"><button class="minor" onclick="backQ()">‹ 回答を見直す</button><button class="minor" onclick="resetQ()">最初からやり直す</button></div><button class="cta" onclick="exitQ()">モックに戻る</button>`
+ }
+ quiz.querySelector('h1').focus({preventScroll:true});scrollTo(0,0)
+}
+function eventQ(){
+ const t=types[score(picks).rank[0]]
+ modal.querySelector('article').innerHTML='<h2>'+t[4]+'</h2><p>'+t[5]+'</p><p class="muted">開催前の企画案です。予約や登録は行われません。</p>'+jump('関心のあるテーマを選ぶ（デモ）',7);modal.showModal()
+}
+async function shareQ(){
+ const t=types[score(picks).rank[0]],msg='私のトレーナーキャリア診断は「'+t[0]+'型」でした。大切にしたいのは「'+t[1]+'」。\n'+location.href.split('#')[0]+'#career',el=document.getElementById('feedback')
+ try{await navigator.clipboard.writeText(msg);el.textContent='コピーしました。自動投稿はされません。'}catch{el.innerHTML='<textarea readonly aria-label="共有用テキスト"></textarea>';el.firstChild.value=msg;el.firstChild.select()}
+}
+function saveQ(){
+ const t=types[score(picks).rank[0]],c=document.createElement('canvas');c.width=c.height=1080
+ const g=c.getContext('2d');g.fillStyle='#153f38';g.fillRect(0,0,1080,1080)
+ g.strokeStyle='#87ad87';g.lineWidth=2;for(let i=0;i<7;i++){g.beginPath();g.arc(955,125,65+i*31,0,Math.PI*2);g.stroke()}
+ function line(s,y,size,color='#fbfaec'){g.fillStyle=color;g.font='bold '+size+'px sans-serif';g.fillText(s,78,y,922)}
+ line('THE PERSON    /    CAREER CHECK',125,33);line('トレーナーキャリア診断',325,45);line(t[0]+'型',505,124,'#e3f6a3');line('大切にしたい軸　｜　'+t[1],635,40)
+ let y=780,str='';for(const ch of t[2]){if(str.length>=20&&!('、。'.includes(ch))){line(str,y,41);str='';y+=64}str+=ch}line(str,y,41)
+ line('自己理解のための体験版　/　全12問',1000,28,'#cae5d3')
+ const a=document.createElement('a');a.download=new Date().toLocaleDateString('sv-SE').replaceAll('-','.')+'_キャリア診断.png';a.href=c.toDataURL();a.click()
+}
+page(0,true);if(location.hash==='#career')startQ()
+</script></html>
