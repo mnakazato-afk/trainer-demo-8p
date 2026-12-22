@@ -158,12 +158,13 @@ function paintQ(){
  }else{
  let {pts,rank}=score(picks),t=types[rank[0]],ties=rank.filter(i=>pts[i]===pts[0+rank[0]]),timing=picks[11]
  const cta=['働き方を相談する','両立の条件を相談する','カジュアル面談の相談内容を見る','希望があれば働き方を相談する'][timing]
- const consult='<button class="cta" onclick="openPanel(13)">'+cta+'（デモ）</button>'
+ const consult='<button class="cta" onclick="register()">'+cta+'（デモ）</button>'
  const learn='<button class="cta alt" onclick="eventQ()">交流会・勉強会の内容を見る</button>'
  quiz.innerHTML=head+`<div class="sheet dark"><small style="color:#c6e899">YOUR CAREER　/　診断結果</small><h1 tabindex="-1">${t[0]}型</h1><p>${t[2]}</p></div>
  <div class="sheet"><div class="cap">あなたのキャリア志向</div>${compass(pts)}<p>${ties.length>1?'同じ最高点のタイプ：'+ties.slice(1).map(i=>types[i][0]+'型').join('・'):'もう一つの注目軸は「'+types[rank[1]][1]+'」です。'}</p>
  <details><summary>点数の見方と内訳</summary><p class="muted">各軸は最大7点。最初の10問は選んだ軸に各1点、11問目は2点。最高点が並ぶ場合は11問目、次に10問目の希望を優先し、残りは下記の表示順で代表を示します。仕事の能力や採用の適否を測るものではありません。</p>${types.map((v,i)=>v[1]+' '+pts[i]+'点').join(' ／ ')}</details></div>
  <div class="sheet"><div class="cap">次の一歩</div><h2>${['面談に向けて整理しよう','譲れない条件を見つけよう','まずは現場を知ろう','今の環境で試してみよう'][timing]}</h2><p>${t[3]}</p><h2>おすすめのコミュニティ企画</h2><p>${t[4]}</p>${timing<2?consult+learn:learn+consult}<small>企画例です。相談・参加の申し込みは送信されません。</small></div>
+ <div class="sheet"><div class="cap">ご希望の方へ</div><h2>あなたに合う案内を選ぶ</h2><p>指導経験や関心に合わせて、相談や勉強会の案内を希望できます。</p><button class="cta" onclick="register()">トレーナー情報・連絡先を入力</button><small>入力デモです。実際の送信はありません。</small></div>
  <button class="cta alt" onclick="shareQ()">SNS用の結果文をコピー</button><button class="cta alt" onclick="saveQ()">結果画像を保存</button><div id="feedback" role="status"></div>
  <div class="row"><button class="minor" onclick="backQ()">‹ 回答を見直す</button><button class="minor" onclick="resetQ()">最初からやり直す</button></div><button class="cta" onclick="exitQ()">モックに戻る</button>`
  }
@@ -171,7 +172,7 @@ function paintQ(){
 }
 function eventQ(){
  const t=types[score(picks).rank[0]]
- modal.querySelector('article').innerHTML='<h2>'+t[4]+'</h2><p>'+t[5]+'</p><p class="muted">開催前の企画案です。予約や登録は行われません。</p>'+jump('関心のあるテーマを選ぶ（デモ）',7);modal.showModal()
+ modal.querySelector('article').innerHTML='<h2>'+t[4]+'</h2><p>'+t[5]+'</p><p class="muted">開催前の企画案です。予約や登録は行われません。</p>'+'<button class="action" onclick="modal.close();register()">勉強会の案内を希望する（デモ）</button>';modal.showModal()
 }
 async function shareQ(){
  const t=types[score(picks).rank[0]],msg='私のトレーナーキャリア診断は「'+t[0]+'型」でした。大切にしたいのは「'+t[1]+'」。\n'+location.href.split('#')[0]+'#career',el=document.getElementById('feedback')
@@ -188,4 +189,55 @@ function saveQ(){
  const a=document.createElement('a');a.download=new Date().toLocaleDateString('sv-SE').replaceAll('-','.')+'_キャリア診断.png';a.href=c.toDataURL();a.click()
 }
 page(0,true);if(location.hash==='#career')startQ()
+</script><style>
+#enroll{color:#153f38;max-height:90dvh;overflow:auto;padding:18px}
+#enroll label{font-size:14px;font-weight:bold;padding:7px 0}
+#enroll input:not([type=checkbox]),#enroll select{display:block;width:100%;padding:11px 8px;font:16px sans-serif;color:#153f38;background:#fff;border:1px solid #9aaea5;border-radius:8px;margin-top:4px}
+#enroll input[type=checkbox]{width:18px;height:18px;vertical-align:middle;margin:0 6px 0 0}
+#enroll small{font-size:12px}#enroll .notice{background:#f2f5ea;border-radius:10px;padding:12px;font-size:13px}
+#enroll dd{margin:0 0 10px;overflow-wrap:anywhere}#enroll dt{font-weight:bold;font-size:12px;color:#51675a}
+#enroll .next{background:#18483f}#enroll .prev{padding:10px;width:100%;text-decoration:underline}
+</style>
+<dialog id="enroll" aria-labelledby="registerTitle"></dialog>
+<script>
+const fields=[
+['name','お名前','text'],
+['email','メールアドレス','email'],
+['work','現在の活動',['ジム・施設に所属','フリーランス','所属と個人活動を両立','医療・スポーツ関連職','学生・養成スクール生','これから指導を始めたい','その他']],
+['exp','指導経験',['これから','1年未満','1〜3年未満','3〜5年未満','5年以上']],
+['area','活動エリア（任意）','text'],
+['qual','保有資格・専門分野（任意）','text'],
+['wish','希望する連絡',['キャリア相談','勉強会・交流会の案内','店舗見学の案内','採用・募集情報']]
+]
+const en=document.getElementById('enroll')
+en.addEventListener('close',()=>en.replaceChildren())
+function register(){
+ const result=types[score(picks).rank[0]][0]+'型'
+ en.innerHTML=`<div class="row"><strong>THE PERSON　/　体験版</strong><button class="close" aria-label="閉じる" onclick="en.close()">×</button></div>
+ <h2 id="registerTitle">トレーナー情報と連絡先</h2>
+ <div class="notice">入力体験用です。サンプル情報でお試しください。保存・送信は行いません。</div>
+ <form autocomplete="off"><button type="button" class="prev" id="sample">サンプルを入力する</button>
+ ${fields.map(([id,label,kind])=>`<label>${label}${Array.isArray(kind)?'<select required name="'+id+'"><option value="">選択してください</option>'+kind.map(k=>'<option>'+k+'</option>').join('')+'</select>':'<input maxlength="120" name="'+id+'" type="'+kind+'" '+(label.includes('任意')?'':'required')+'>'}</label>`).join('')}
+ <label><input type="checkbox" name="attach">診断結果「${result}」を添える（任意）</label>
+ <small>個別の回答や転職意向は含みません。</small>
+ <p class="notice">本番での利用目的案<br>stadiums株式会社が希望された内容のご案内と日程調整のために使用します。</p>
+ <label><input type="checkbox" name="agree" required>上記の目的で情報を利用し、メールで連絡を受けることに同意します。</label>
+ <button class="action next">入力内容を確認する</button></form><div id="verify" hidden></div>`
+ const f=en.querySelector('form'),v=en.querySelector('#verify')
+ en.querySelector('#sample').onclick=()=>fields.forEach(([id],i)=>f.elements.namedItem(id).value=['サンプル 太郎','trainer@example.com','ジム・施設に所属','1年未満','東京都','運動初心者の指導','勉強会・交流会の案内'][i])
+ f.onsubmit=e=>{
+ e.preventDefault()
+ const data=new FormData(f)
+ if(!data.get('name').trim()){f.elements.namedItem('name').value='';f.reportValidity();return}
+ v.innerHTML='<h3>登録内容の確認</h3><dl></dl><button class="prev">修正する</button><button class="action next">デモを終了する（送信なし）</button>'
+ const list=v.querySelector('dl')
+ for(const [k,val] of [...fields.map(([id,label])=>[label,data.get(id).trim()||'未入力']),['診断タイプ',data.has('attach')?result:'添付なし'],['連絡への同意','あり']]){
+ for(const [tag,txt] of [['dt',k],['dd',val]]){const x=document.createElement(tag);x.textContent=txt;list.append(x)}
+ }
+ f.hidden=true;v.hidden=false;en.scrollTop=0
+ v.querySelector('.prev').onclick=()=>{v.hidden=true;f.hidden=false;en.scrollTop=0}
+ v.querySelector('.next').onclick=()=>en.close()
+ }
+ en.showModal();en.scrollTop=0
+}
 </script></html>
